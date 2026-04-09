@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PSC Evidence Submission — FML</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://api.fontshare.com"/>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,600,700&display=swap" rel="stylesheet"/>
+<style>
+  * { font-family: 'Satoshi', sans-serif; }
+  :root {
+    --primary: #0e6e7a;
+    --primary-light: #e6f4f6;
+    --primary-dark: #0a5460;
+    --danger: #dc2626;
+    --danger-light: #fef2f2;
+    --warning: #d97706;
+    --warning-light: #fffbeb;
+    --success: #16a34a;
+    --success-light: #f0fdf4;
+    --border: #e2e8f0;
+    --muted: #64748b;
+    --card: #ffffff;
+    --bg: #f1f5f9;
+  }
+  body { background: var(--bg); }
+  .btn-primary {
+    background: var(--primary); color: white; border: none;
+    padding: 10px 20px; border-radius: 8px; font-weight: 600;
+    cursor: pointer; transition: background .15s; font-size: 14px;
+  }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-outline {
+    background: white; color: #374151; border: 1.5px solid var(--border);
+    padding: 10px 20px; border-radius: 8px; font-weight: 600;
+    cursor: pointer; transition: all .15s; font-size: 14px;
+  }
+  .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; }
+  .input {
+    width: 100%; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 9px 12px; font-size: 14px; outline: none; transition: border-color .15s;
+    background: white; box-sizing: border-box;
+  }
+  .input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(14,110,122,.1); }
+  .label { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 4px; display: block; }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0;
+  }
+  .step-active { background: var(--primary); color: white; }
+  .step-done { background: #16a34a; color: white; }
+  .step-pending { background: #e2e8f0; color: #94a3b8; }
+  .status-btn {
+    padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--border);
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s; background: white;
+  }
+  .status-btn.yes.active { background: #dcfce7; border-color: #86efac; color: #15803d; box-shadow: 0 0 0 2px #86efac; }
+  .status-btn.no.active  { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; box-shadow: 0 0 0 2px #fca5a5; }
+  .status-btn.na.active  { background: #f1f5f9; border-color: #94a3b8; color: #475569; box-shadow: 0 0 0 2px #cbd5e1; }
+  .status-btn.good.active         { background: #dcfce7; border-color: #86efac; color: #15803d; box-shadow: 0 0 0 2px #86efac; }
+  .status-btn.attention.active    { background: #fef9c3; border-color: #fde047; color: #854d0e; box-shadow: 0 0 0 2px #fde047; }
+  .status-btn.defective.active    { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; box-shadow: 0 0 0 2px #fca5a5; }
+  .q-card { border-radius: 10px; border: 1.5px solid var(--border); background: white; padding: 14px; }
+  .q-card.answered-yes  { border-color: #86efac; background: #f0fdf4; }
+  .q-card.answered-no   { border-color: #fca5a5; background: #fef2f2; }
+  .q-card.answered-defective { border-color: #fca5a5; background: #fef2f2; }
+  .q-card.answered-na   { border-color: #cbd5e1; background: #f8fafc; }
+  .q-card.answered-good { border-color: #86efac; background: #f0fdf4; }
+  .q-card.answered-attention { border-color: #fde047; background: #fefce8; }
+  .cat-header {
+    border-radius: 10px; padding: 12px 16px; cursor: pointer;
+    display: flex; align-items: center; gap: 10px; transition: opacity .15s;
+    border: 1.5px solid transparent;
+  }
+  .cat-header:hover { opacity: .85; }
+  .progress-bar { height: 6px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 999px; background: var(--primary); transition: width .3s; }
+  .drop-zone {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 16px 12px;
+    text-align: center; cursor: pointer; transition: all .15s; background: #f8fafc;
+  }
+  .drop-zone:hover, .drop-zone.drag-over { border-color: var(--primary); background: var(--primary-light); }
+  .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+    border-radius: 999px; font-size: 11px; font-weight: 600; }
+  select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr !important; } }
+</style>
+</head>
+<body>
+
+<!-- CONFIG: replace SCRIPT_URL with your deployed Google Apps Script URL -->
+<script>
+  const CONFIG = {
+    SCRIPT_URL: "PASTE_YOUR_APPS_SCRIPT_URL_HERE"
+  };
+</script>
+
+<!-- NAV -->
+<header style="background:white; border-bottom:1px solid var(--border); position:sticky; top:0; z-index:50;">
+  <div style="max-width:860px; margin:0 auto; padding:0 20px; height:56px; display:flex; align-items:center; gap:12px;">
+    <svg viewBox="0 0 36 36" fill="none" style="width:36px;height:36px;flex-shrink:0;">
+      <rect width="36" height="36" rx="8" fill="#0e6e7a"/>
+      <circle cx="18" cy="13" r="3" stroke="white" stroke-width="1.8"/>
+      <path d="M18 16V27M13 21l5 6 5-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 24a8 8 0 0 0 14 0" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <div style="font-weight:700; font-size:15px; color:#0e6e7a;">PSC Evidence Submission</div>
+      <div style="font-size:11px; color:var(--muted);">Fleet Management Limited</div>
+    </div>
+  </div>
+</header>
+
+<div id="app" style="max-width:860px; margin:0 auto; padding:20px 20px 60px;"></div>
+
+<script>
+// ─── CHECKLIST DATA ───────────────────────────────────────────────────────────
+const CATEGORIES = [
+  { id:"lsa",   label:"Lifeboat & Rescue Boat",   color:"#0891b2", bg:"#ecfeff", border:"#a5f3fc", icon:"⚓" },
+  { id:"fire",  label:"Fire Safety",               color:"#ea580c", bg:"#fff7ed", border:"#fed7aa", icon:"🔥" },
+  { id:"pp",    label:"Pollution Prevention",      color:"#7c3aed", bg:"#f5f3ff", border:"#ddd6fe", icon:"🌊" },
+  { id:"emg",   label:"Emergency Systems",         color:"#ca8a04", bg:"#fefce8", border:"#fde047", icon:"⚡" },
+  { id:"mlc",   label:"Labour Conditions & MLC",   color:"#059669", bg:"#ecfdf5", border:"#6ee7b7", icon:"👷" },
+];
+
+const QUESTIONS = [
+  { id:"lsa-1", cat:"lsa", type:"yn",   text:"Is the Lifeboat ship-specific On Load and Off Load release mechanism procedure posted on Lifeboat deck and updated in the LSA manual?", hint:"Verify procedure is vessel-specific, not generic." },
+  { id:"lsa-2", cat:"lsa", type:"date", text:"Last date when the Lifeboat was lowered with the On-Load release mechanism?", dateLabel:"Date lowered (On-Load)" },
+  { id:"lsa-3", cat:"lsa", type:"date", text:"Last date when the Boat was lowered with the Off-Load release mechanism?", dateLabel:"Date lowered (Off-Load)" },
+  { id:"lsa-4", cat:"lsa", type:"yn",   text:"Is the Lifeboat and Rescue Boat davit limit switch correctly set?" },
+  { id:"lsa-5", cat:"lsa", type:"date", text:"Last date when the Lifeboat and Rescue Boat davit limit switch was tried out?", dateLabel:"Date of last try-out" },
+  { id:"lsa-6", cat:"lsa", type:"yn",   text:"Is the Lifeboat and Rescue Boat davit properly operating in the manual cranking mode?" },
+  { id:"lsa-7", cat:"lsa", type:"yn",   text:"Is the Lifeboat engine starting on individual battery load without any hindrance?" },
+
+  { id:"fire-1", cat:"fire", type:"yn", text:"Is the Isolation valve fully operational and can stop the water supply when fully closed?" },
+  { id:"fire-2", cat:"fire", type:"yn", text:"Are all the Quick-Closing Valves (QCV) fully operational and none of them leaking?" },
+  { id:"fire-3", cat:"fire", type:"yn", text:"Are all the Fire doors closing fully, without any gap?" },
+  { id:"fire-4", cat:"fire", type:"yn", text:"Are all the Sprinkler system and Hypermist system properly working, with all the nozzles clear?" },
+  { id:"fire-5", cat:"fire", type:"yn", text:"Are all the Fire Extinguishers in their location as per the FFA Plan?", hint:"Cross-check physical locations against the approved FFA Plan." },
+
+  { id:"pp-1", cat:"pp", type:"yn",   text:"Is the BWTS operating in order as per the Maker's manual?" },
+  { id:"pp-2", cat:"pp", type:"yn",   text:"In case the vessel BWTS is inoperative, does the vessel comply with the D-1 standard?", hint:"Applicable only if BWTS is not operational." },
+  { id:"pp-3", cat:"pp", type:"yn",   text:"In case the vessel BWTS is not operative, has the port been informed in advance?", hint:"Provide copy of pre-arrival notification if applicable." },
+  { id:"pp-4", cat:"pp", type:"yn",   text:"Is the responsible person well familiar with the BWTS system, including the procedure to follow in case of emergency?" },
+  { id:"pp-5", cat:"pp", type:"yn",   text:"Are all the Officers and Engineers aware of the North American NOx Tier III emission requirements?" },
+  { id:"pp-6", cat:"pp", type:"yn",   text:"Is the Scrubber system onboard the vessel properly working?", hint:"N/A if vessel is not fitted with a scrubber." },
+  { id:"pp-7", cat:"pp", type:"yn",   text:"Is the Scrubber system properly put into operation when transiting through NECA?", hint:"N/A if no scrubber fitted." },
+  { id:"pp-8", cat:"pp", type:"yn",   text:"Is there any oil leakage from the Main Engine or Auxiliary Engines?", hint:"Answer 'No' if no leakage found." },
+
+  { id:"emg-1", cat:"emg", type:"ynd",  text:"Is the Emergency Fire Pump able to build adequate pressure (>6 Bar) at time of try-out, with the Discharge valve open?", dateLabel:"Date of last try-out" },
+  { id:"emg-2", cat:"emg", type:"yn",   text:"Is the priming pump properly getting engaged with the Emergency Fire Pump?" },
+  { id:"emg-3", cat:"emg", type:"yn",   text:"Is the Emergency Fire Pump priming carried out manually?" },
+  { id:"emg-4", cat:"emg", type:"yn",   text:"Does the vessel have adequate towing equipment as mentioned in the Towing Booklet?" },
+  { id:"emg-5", cat:"emg", type:"yn",   text:"Are all Officers well familiar with the Emergency Towing Equipment and procedures?" },
+  { id:"emg-6", cat:"emg", type:"ynd",  text:"Does the Emergency Generator come on load automatically in case of Blackout?", dateLabel:"Date of last test" },
+  { id:"emg-7", cat:"emg", type:"ynd",  text:"Are all Emergency lights working and checked on a routine basis?", dateLabel:"Date of last check" },
+
+  { id:"mlc-1", cat:"mlc", type:"cond", text:"What is the condition of the Mooring Winch and Windlass?", hint:"Upload photos showing current condition. Note any defects." },
+  { id:"mlc-2", cat:"mlc", type:"cond", text:"What is the condition of the Hydraulic lines?", hint:"Check for leaks, chafing, or deterioration." },
+  { id:"mlc-3", cat:"mlc", type:"cond", text:"What is the overall condition of onboard electrical connections — are all intrinsically safe?", hint:"Inspect junction boxes, cable entries, and temporary connections." },
+  { id:"mlc-4", cat:"mlc", type:"cond", text:"What is the condition of safety railings on Deck, Accommodation, and Engine Room?", hint:"Check for damaged, missing, or corroded sections." },
+];
+
+const VESSEL_TYPES = ["Bulk Carrier","Tanker (Oil)","Tanker (Chemical)","Container","General Cargo","LPG Carrier","VLCC","Ro-Ro","Other"];
+const FLAG_STATES  = ["Panama","Marshall Islands","Liberia","Bahamas","Singapore","Hong Kong","Cyprus","Malta","Cayman Islands","Isle of Man","Antigua & Barbuda","Belize","Other"];
+const PSC_AUTHS    = ["Paris MOU","Tokyo MOU","USCG","Indian Ocean MOU","Caribbean MOU","Mediterranean MOU","Black Sea MOU","Abuja MOU","Riyadh MOU","Vina del Mar MOU","Other"];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let state = {
+  step: 0,  // 0 = vessel, 1 = checklist, 2 = review, 3 = success
+  vessel: { vesselName:"", imoNumber:"", vesselType:"", flagState:"", docHolder:"", techGroup:"",
+            masterName:"", chiefEngineer:"", submittedBy:"", nextPort:"", eta:"",
+            pscAuthority:"", lastInspDate:"", lastInspResult:"", openDefs:"0", riskAreas:"" },
+  checklist: {},   // { qId: { status, date, remarks, files: [{name,size,type,dataUrl?}] } }
+  openCats: { lsa:true, fire:false, pp:false, emg:false, mlc:false },
+};
+
+// Init checklist answers
+QUESTIONS.forEach(q => { state.checklist[q.id] = { status:"", date:"", remarks:"", files:[] }; });
+
+// ─── HELPERS ──────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const esc = s => (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function fmt(bytes) {
+  if (bytes < 1024) return bytes+"B";
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(0)+"KB";
+  return (bytes/1024/1024).toFixed(1)+"MB";
+}
+
+function catProgress(catId) {
+  const qs = QUESTIONS.filter(q => q.cat === catId);
+  const done = qs.filter(q => state.checklist[q.id].status !== "").length;
+  return { done, total: qs.length };
+}
+function totalProgress() {
+  const done = QUESTIONS.filter(q => state.checklist[q.id].status !== "").length;
+  return { done, total: QUESTIONS.length };
+}
+function nonCompliances() {
+  return QUESTIONS.filter(q => ["no","defective"].includes(state.checklist[q.id].status));
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render() {
+  const app = $("app");
+  if (state.step === 0) app.innerHTML = renderVesselStep();
+  else if (state.step === 1) app.innerHTML = renderChecklistStep();
+  else if (state.step === 2) app.innerHTML = renderReviewStep();
+  else app.innerHTML = renderSuccess();
+  attachEvents();
+}
+
+// ── Step indicator ────────────────────────────────────────────────────────────
+function renderStepBar(current) {
+  const steps = ["Vessel Details", "PSC Checklist", "Review & Submit"];
+  return `
+  <div style="display:flex; align-items:center; gap:8px; margin-bottom:24px; flex-wrap:wrap;">
+    ${steps.map((s,i) => `
+      <div style="display:flex;align-items:center;gap:6px;">
+        <div class="step-num ${i < current ? "step-done" : i === current ? "step-active" : "step-pending"}">
+          ${i < current ? "✓" : i+1}
+        </div>
+        <span style="font-size:13px;font-weight:600;color:${i===current?"#111":"#94a3b8"}">${s}</span>
+        ${i < steps.length-1 ? `<span style="color:#cbd5e1;margin-left:4px;">›</span>` : ""}
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+// ── STEP 0: Vessel ─────────────────────────────────────────────────────────────
+function renderVesselStep() {
+  const v = state.vessel;
+  const sel = (name, opts, val, ph) => `
+    <select class="input" data-v="${name}">
+      <option value="">${ph}</option>
+      ${opts.map(o => `<option value="${esc(o)}" ${val===o?"selected":""}>${esc(o)}</option>`).join("")}
+    </select>`;
+
+  return `
+    <div style="margin-bottom:6px;">
+      <h1 style="font-size:20px;font-weight:700;color:#0e6e7a;display:flex;align-items:center;gap:8px;">
+        🚢 Submit PSC Evidence
+      </h1>
+      <p style="font-size:13px;color:var(--muted);margin-top:4px;">
+        Complete the checklist and upload supporting evidence photos/videos for each PSC area.
+      </p>
+    </div>
+
+    ${renderStepBar(0)}
+
+    <div class="card" style="padding:20px;margin-bottom:16px;">
+      <h2 style="font-size:14px;font-weight:700;margin-bottom:16px;">Vessel Information</h2>
+      <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div><label class="label">Vessel Name *</label><input class="input" data-v="vesselName" value="${esc(v.vesselName)}" placeholder="MV Example"/></div>
+        <div><label class="label">IMO Number *</label><input class="input" data-v="imoNumber" value="${esc(v.imoNumber)}" placeholder="IMO9000001"/></div>
+        <div><label class="label">Vessel Type *</label>${sel("vesselType", VESSEL_TYPES, v.vesselType, "Select type")}</div>
+        <div><label class="label">Flag State *</label>${sel("flagState", FLAG_STATES, v.flagState, "Select flag")}</div>
+        <div><label class="label">DOC Holder</label><input class="input" data-v="docHolder" value="${esc(v.docHolder)}" placeholder="Fleet Management Limited"/></div>
+        <div><label class="label">Tech Group</label><input class="input" data-v="techGroup" value="${esc(v.techGroup)}" placeholder="TG Alpha"/></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding:20px;margin-bottom:16px;">
+      <h2 style="font-size:14px;font-weight:700;margin-bottom:16px;">Voyage & Port Information</h2>
+      <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div><label class="label">Next Port of Call *</label><input class="input" data-v="nextPort" value="${esc(v.nextPort)}" placeholder="Singapore"/></div>
+        <div><label class="label">ETA *</label><input class="input" type="date" data-v="eta" value="${esc(v.eta)}"/></div>
+        <div><label class="label">Anticipated PSC Authority</label>${sel("pscAuthority", PSC_AUTHS, v.pscAuthority, "Select MOU")}</div>
+        <div><label class="label">Last PSC Inspection Date</label><input class="input" type="date" data-v="lastInspDate" value="${esc(v.lastInspDate)}"/></div>
+        <div><label class="label">Last PSC Result</label>
+          <select class="input" data-v="lastInspResult">
+            <option value="">Select result</option>
+            <option value="nil" ${v.lastInspResult==="nil"?"selected":""}>Nil Deficiency</option>
+            <option value="deficiency" ${v.lastInspResult==="deficiency"?"selected":""}>With Deficiency</option>
+            <option value="detention" ${v.lastInspResult==="detention"?"selected":""}>Detention</option>
+          </select>
+        </div>
+        <div><label class="label">Open Deficiencies</label><input class="input" type="number" min="0" data-v="openDefs" value="${esc(v.openDefs)}"/></div>
+      </div>
+      <div style="margin-top:12px;">
+        <label class="label">Known Risk Areas / Focus Items</label>
+        <textarea class="input" data-v="riskAreas" rows="2" placeholder="e.g. Fire safety checks, ORB records…" style="resize:vertical;">${esc(v.riskAreas)}</textarea>
+      </div>
+    </div>
+
+    <div class="card" style="padding:20px;margin-bottom:24px;">
+      <h2 style="font-size:14px;font-weight:700;margin-bottom:16px;">Crew Details</h2>
+      <div class="grid-2" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+        <div><label class="label">Master's Name *</label><input class="input" data-v="masterName" value="${esc(v.masterName)}" placeholder="Capt. J. Smith"/></div>
+        <div><label class="label">Chief Engineer</label><input class="input" data-v="chiefEngineer" value="${esc(v.chiefEngineer)}" placeholder="C/E M. Kumar"/></div>
+        <div><label class="label">Submitted By *</label><input class="input" data-v="submittedBy" value="${esc(v.submittedBy)}" placeholder="Name & Rank"/></div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <button class="btn-primary" id="btn-to-checklist">Next: PSC Checklist →</button>
+    </div>
+  `;
+}
+
+// ── STEP 1: Checklist ─────────────────────────────────────────────────────────
+function renderChecklistStep() {
+  const { done, total } = totalProgress();
+  const pct = Math.round((done/total)*100);
+
+  return `
+    ${renderStepBar(1)}
+
+    <div class="card" style="padding:16px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-size:13px;font-weight:700;">Overall Progress</span>
+        <span style="font-size:12px;font-weight:700;font-family:monospace;color:var(--muted)">${done}/${total} answered</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <p style="font-size:11px;color:var(--muted);margin-top:6px;">
+        ⚠️ For each question: select status · enter date if applicable · upload photos/videos as evidence
+      </p>
+    </div>
+
+    ${CATEGORIES.map(cat => renderCategory(cat)).join("")}
+
+    <div style="display:flex;justify-content:space-between;margin-top:16px;">
+      <button class="btn-outline" id="btn-back-vessel">← Back</button>
+      <button class="btn-primary" id="btn-to-review">Review & Submit →</button>
+    </div>
+  `;
+}
+
+function renderCategory(cat) {
+  const { done, total } = catProgress(cat.id);
+  const isOpen = state.openCats[cat.id];
+  const questions = QUESTIONS.filter(q => q.cat === cat.id);
+
+  const totalFiles = questions.reduce((s,q) => s + state.checklist[q.id].files.length, 0);
+
+  return `
+  <div style="margin-bottom:10px;">
+    <div class="cat-header" id="cat-header-${cat.id}"
+      style="background:${cat.bg};border-color:${cat.border};">
+      <span style="font-size:18px;">${cat.icon}</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:700;">${cat.label}</div>
+        <div style="font-size:11px;color:var(--muted);display:flex;gap:10px;margin-top:2px;">
+          <span>${done}/${total} answered</span>
+          ${totalFiles > 0 ? `<span>📎 ${totalFiles} file${totalFiles>1?"s":""}</span>` : ""}
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="progress-bar" style="width:60px;"><div class="progress-fill" style="width:${Math.round(done/total*100)}%;background:${cat.color};"></div></div>
+        <span style="font-size:18px;color:${cat.color};transition:transform .2s;display:inline-block;transform:rotate(${isOpen?180:0}deg);">⌄</span>
+      </div>
+    </div>
+
+    ${isOpen ? `
+    <div style="margin-top:6px;space-y:6px;">
+      ${questions.map((q,i) => renderQuestion(q, i+1)).join("")}
+    </div>` : ""}
+  </div>`;
+}
+
+function renderQuestion(q, idx) {
+  const ans = state.checklist[q.id];
+  const s = ans.status;
+  let statusClass = s ? `answered-${s}` : "";
+
+  // Buttons by type
+  let buttons = "";
+  if (q.type === "cond") {
+    buttons = `
+      <button class="status-btn good ${s==="good"?"active":""}" data-q="${q.id}" data-s="good">Good</button>
+      <button class="status-btn attention ${s==="requires_attention"?"active":""}" data-q="${q.id}" data-s="requires_attention">Requires Attention</button>
+      <button class="status-btn defective ${s==="defective"?"active":""}" data-q="${q.id}" data-s="defective">Defective</button>`;
+  } else {
+    buttons = `
+      <button class="status-btn yes ${s==="yes"?"active":""}" data-q="${q.id}" data-s="yes">Yes / Compliant</button>
+      <button class="status-btn no  ${s==="no"?"active":""}" data-q="${q.id}" data-s="no">No / Non-Compliant</button>
+      <button class="status-btn na  ${s==="na"?"active":""}" data-q="${q.id}" data-s="na">N/A</button>`;
+  }
+
+  const showDate = q.type === "date" || q.type === "ynd" || q.type === "cond";
+  const dateHtml = showDate ? `
+    <div>
+      <label class="label" style="font-size:11px;">${q.dateLabel || "Relevant Date"}</label>
+      <input type="date" class="input" style="height:32px;font-size:12px;" data-q="${q.id}" data-f="date" value="${esc(ans.date)}"/>
+    </div>` : "";
+
+  const filesHtml = ans.files.length === 0
+    ? `<div class="drop-zone" id="dz-${q.id}" data-q="${q.id}">
+        <div style="font-size:20px;margin-bottom:4px;">📷</div>
+        <div style="font-size:12px;font-weight:600;color:#374151;">Attach photos/videos</div>
+        <div style="font-size:11px;color:var(--muted);">Click or drag &amp; drop · JPG, PNG, MP4, PDF</div>
+        <input type="file" id="fi-${q.id}" data-q="${q.id}" multiple accept="image/*,video/*,application/pdf" style="display:none"/>
+       </div>`
+    : `<div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:11px;color:var(--muted);">${ans.files.length} file${ans.files.length>1?"s":""} attached</span>
+          <label style="font-size:11px;color:var(--primary);cursor:pointer;font-weight:600;">
+            + Add more <input type="file" id="fi-${q.id}" data-q="${q.id}" multiple accept="image/*,video/*,application/pdf" style="display:none"/>
+          </label>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          ${ans.files.map(f => `
+            <div style="position:relative;" class="file-thumb" data-q="${q.id}" data-fn="${esc(f.name)}">
+              ${f.dataUrl && f.dataUrl.startsWith("data:image")
+                ? `<img src="${f.dataUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:6px;border:1px solid var(--border);"/>`
+                : `<div style="width:52px;height:52px;border-radius:6px;border:1px solid var(--border);background:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;">
+                    <span style="font-size:16px;">${f.type.startsWith("video")?"🎥":f.type==="application/pdf"?"📄":"📷"}</span>
+                    <span style="font-size:9px;color:var(--muted);text-align:center;padding:0 2px;overflow:hidden;max-width:48px;">${fmt(f.size)}</span>
+                   </div>`}
+              <button class="remove-file-btn" data-q="${q.id}" data-fn="${esc(f.name)}"
+                style="position:absolute;top:-4px;right:-4px;width:16px;height:16px;border-radius:50%;background:#ef4444;color:white;border:none;cursor:pointer;font-size:9px;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;">✕</button>
+            </div>`).join("")}
+        </div>
+       </div>`;
+
+  return `
+  <div class="q-card ${statusClass}" style="margin-bottom:8px;" id="qc-${q.id}">
+    <div style="display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;">
+      <span style="font-size:10px;font-weight:700;font-family:monospace;color:var(--muted);background:#f1f5f9;padding:2px 5px;border-radius:4px;flex-shrink:0;margin-top:2px;">${String(idx).padStart(2,"0")}</span>
+      <div style="flex:1;">
+        <p style="font-size:13px;font-weight:600;line-height:1.4;margin:0;">${esc(q.text)}</p>
+        ${q.hint ? `<p style="font-size:11px;color:var(--muted);margin:4px 0 0;display:flex;gap:4px;"><span style="color:var(--primary);">ℹ</span>${esc(q.hint)}</p>` : ""}
+      </div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:${s?"10px":"0"}">${buttons}</div>
+    ${s ? `
+    <div class="grid-2" style="display:grid;grid-template-columns:${showDate?"1fr 1fr":"1fr"};gap:8px;margin-bottom:10px;">
+      ${dateHtml}
+      <div>
+        <label class="label" style="font-size:11px;">Remarks / Notes</label>
+        <input class="input" style="height:32px;font-size:12px;" placeholder="${q.type==="cond"?"Describe condition, defects…":"Optional observation"}" data-q="${q.id}" data-f="remarks" value="${esc(ans.remarks)}"/>
+      </div>
+    </div>
+    ${filesHtml}
+    ` : ""}
+  </div>`;
+}
+
+// ── STEP 2: Review ────────────────────────────────────────────────────────────
+function renderReviewStep() {
+  const v = state.vessel;
+  const { done, total } = totalProgress();
+  const nc = nonCompliances();
+  const totalFiles = QUESTIONS.reduce((s,q) => s + state.checklist[q.id].files.length, 0);
+
+  const ncHtml = nc.length === 0
+    ? `<div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:14px;display:flex;gap:10px;align-items:center;">
+        <span style="font-size:22px;">✅</span>
+        <div><div style="font-size:13px;font-weight:700;color:#15803d;">No Non-Compliances</div><div style="font-size:12px;color:#166534;">All answered items are compliant or N/A.</div></div>
+       </div>`
+    : `<div style="background:#fef2f2;border:2px solid #fca5a5;border-radius:10px;overflow:hidden;">
+        <div style="background:#fee2e2;padding:12px 14px;display:flex;gap:10px;align-items:center;">
+          <span style="font-size:20px;">🚨</span>
+          <div><div style="font-size:13px;font-weight:700;color:#b91c1c;">${nc.length} Non-Compliance${nc.length>1?"s":""} Flagged</div>
+          <div style="font-size:11px;color:#991b1b;">Requires attention before port call</div></div>
+        </div>
+        <div style="padding:12px 14px;">
+          ${nc.map(q => {
+            const ans = state.checklist[q.id];
+            return `<div style="border:1px solid #fca5a5;border-radius:8px;padding:10px;margin-bottom:8px;background:white;">
+              <div style="display:flex;justify-content:space-between;gap:8px;">
+                <span style="font-size:12px;font-weight:600;flex:1;">${esc(q.text)}</span>
+                <span style="font-size:10px;font-weight:700;background:#fee2e2;color:#b91c1c;border-radius:4px;padding:2px 6px;flex-shrink:0;">${ans.status==="defective"?"DEFECTIVE":"NON-COMPLIANT"}</span>
+              </div>
+              ${ans.remarks ? `<div style="font-size:11px;color:#6b7280;margin-top:4px;font-style:italic;">"${esc(ans.remarks)}"</div>` : ""}
+              ${ans.date ? `<div style="font-size:11px;color:#6b7280;margin-top:2px;">📅 ${ans.date}</div>` : ""}
+            </div>`;
+          }).join("")}
+        </div>
+       </div>`;
+
+  return `
+    ${renderStepBar(2)}
+
+    <div class="card" style="padding:18px;margin-bottom:14px;">
+      <h2 style="font-size:14px;font-weight:700;margin-bottom:12px;">🚢 Vessel Summary</h2>
+      <div class="grid-2" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:13px;">
+        ${[["Vessel",v.vesselName],["IMO",v.imoNumber],["Type",v.vesselType],
+           ["Flag",v.flagState],["Next Port",v.nextPort],["ETA",v.eta],
+           ["PSC Authority",v.pscAuthority],["Master",v.masterName],["Submitted By",v.submittedBy]]
+          .map(([k,val]) => `<div><span style="font-size:11px;color:var(--muted);display:block;">${k}</span><span style="font-weight:600;">${esc(val)||"—"}</span></div>`).join("")}
+      </div>
+    </div>
+
+    <div class="card" style="padding:18px;margin-bottom:14px;">
+      <h2 style="font-size:14px;font-weight:700;margin-bottom:12px;">📋 Non-Compliance Summary</h2>
+      ${ncHtml}
+    </div>
+
+    <div class="card" style="padding:18px;margin-bottom:24px;">
+      <h2 style="font-size:14px;font-weight:700;margin-bottom:12px;">📊 Checklist Stats</h2>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <div style="text-align:center;"><div style="font-size:22px;font-weight:800;color:var(--primary);">${done}/${total}</div><div style="font-size:11px;color:var(--muted);">Questions answered</div></div>
+        <div style="text-align:center;"><div style="font-size:22px;font-weight:800;color:#dc2626;">${nc.length}</div><div style="font-size:11px;color:var(--muted);">Non-compliances</div></div>
+        <div style="text-align:center;"><div style="font-size:22px;font-weight:800;color:#0891b2;">${totalFiles}</div><div style="font-size:11px;color:var(--muted);">Files attached</div></div>
+      </div>
+    </div>
+
+    <div id="submit-error" style="display:none;background:#fef2f2;border:1.5px solid #fca5a5;border-radius:8px;padding:12px;margin-bottom:12px;font-size:13px;color:#b91c1c;"></div>
+
+    <div style="display:flex;justify-content:space-between;">
+      <button class="btn-outline" id="btn-back-checklist">← Back</button>
+      <button class="btn-primary" id="btn-submit" style="min-width:140px;">
+        <span id="submit-label">Submit Evidence ↑</span>
+      </button>
+    </div>
+  `;
+}
+
+// ── Success ───────────────────────────────────────────────────────────────────
+function renderSuccess() {
+  return `
+  <div style="text-align:center;padding:60px 20px;">
+    <div style="width:72px;height:72px;background:#dcfce7;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:36px;">✅</div>
+    <h1 style="font-size:20px;font-weight:800;color:#15803d;">Evidence Submitted!</h1>
+    <p style="color:var(--muted);margin-top:8px;font-size:14px;">
+      Reference: <strong style="font-family:monospace;color:var(--primary);">PSC-${String(Math.floor(Math.random()*90000+10000))}</strong>
+    </p>
+    <p style="color:var(--muted);font-size:13px;margin-top:8px;">
+      The FML office team will review your submission and respond within 24 hours.
+    </p>
+    <button class="btn-primary" style="margin-top:24px;" onclick="resetForm()">Submit Another Vessel</button>
+  </div>`;
+}
+
+// ─── EVENTS ───────────────────────────────────────────────────────────────────
+function attachEvents() {
+  // Vessel form inputs
+  document.querySelectorAll("[data-v]").forEach(el => {
+    el.addEventListener("input", e => {
+      state.vessel[e.target.dataset.v] = e.target.value;
+    });
+    el.addEventListener("change", e => {
+      state.vessel[e.target.dataset.v] = e.target.value;
+    });
+  });
+
+  // Step navigation
+  const s0 = $("btn-to-checklist");
+  if (s0) s0.addEventListener("click", () => {
+    const v = state.vessel;
+    if (!v.vesselName || !v.imoNumber || !v.vesselType || !v.flagState || !v.masterName || !v.submittedBy || !v.nextPort || !v.eta) {
+      alert("Please fill all required fields (*)"); return;
+    }
+    state.step = 1; render();
+  });
+
+  const back1 = $("btn-back-vessel");
+  if (back1) back1.addEventListener("click", () => { state.step = 0; render(); });
+
+  const toReview = $("btn-to-review");
+  if (toReview) toReview.addEventListener("click", () => { state.step = 2; render(); });
+
+  const back2 = $("btn-back-checklist");
+  if (back2) back2.addEventListener("click", () => { state.step = 1; render(); });
+
+  const submitBtn = $("btn-submit");
+  if (submitBtn) submitBtn.addEventListener("click", handleSubmit);
+
+  // Category headers toggle
+  CATEGORIES.forEach(cat => {
+    const h = $(`cat-header-${cat.id}`);
+    if (h) h.addEventListener("click", () => {
+      state.openCats[cat.id] = !state.openCats[cat.id];
+      render();
+    });
+  });
+
+  // Status buttons
+  document.querySelectorAll(".status-btn").forEach(btn => {
+    btn.addEventListener("click", e => {
+      const qId = e.currentTarget.dataset.q;
+      const newStatus = e.currentTarget.dataset.s;
+      const cur = state.checklist[qId].status;
+      state.checklist[qId].status = cur === newStatus ? "" : newStatus;
+      render();
+      // Re-scroll to same category
+      const qEl = document.getElementById(`qc-${qId}`);
+      if (qEl) qEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+    });
+  });
+
+  // Field inputs (date, remarks)
+  document.querySelectorAll("[data-f]").forEach(el => {
+    el.addEventListener("input", e => {
+      const qId = e.target.dataset.q;
+      const field = e.target.dataset.f;
+      state.checklist[qId][field] = e.target.value;
+    });
+  });
+
+  // Drop zones & file inputs
+  QUESTIONS.forEach(q => {
+    const dz = $(`dz-${q.id}`);
+    const fi = $(`fi-${q.id}`);
+
+    if (dz) {
+      dz.addEventListener("click", () => fi && fi.click());
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("drag-over"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("drag-over"));
+      dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("drag-over"); handleFiles(q.id, e.dataTransfer.files); });
+    }
+    if (fi) fi.addEventListener("change", e => handleFiles(q.id, e.target.files));
+
+    // Remove file buttons
+    document.querySelectorAll(`.remove-file-btn[data-q="${q.id}"]`).forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const fn = e.currentTarget.dataset.fn;
+        state.checklist[q.id].files = state.checklist[q.id].files.filter(f => f.name !== fn);
+        render();
+      });
+    });
+  });
+}
+
+function handleFiles(qId, fileList) {
+  const existing = state.checklist[qId].files.map(f => f.name);
+  Array.from(fileList).forEach(file => {
+    if (existing.includes(file.name)) return;
+    const entry = { name: file.name, size: file.size, type: file.type, dataUrl: null };
+    state.checklist[qId].files.push(entry);
+    // Read small images as data URLs for preview
+    if (file.type.startsWith("image/") && file.size < 2*1024*1024) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const f = state.checklist[qId].files.find(x => x.name === file.name);
+        if (f) { f.dataUrl = e.target.result; renderFileArea(qId); }
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+  render();
+}
+
+function renderFileArea(qId) {
+  // Light re-render just the question card for preview update
+  const qEl = $(`qc-${qId}`);
+  if (!qEl) return;
+  const q = QUESTIONS.find(x => x.id === qId);
+  if (q) {
+    const idx = QUESTIONS.filter(x => x.cat === q.cat).indexOf(q) + 1;
+    const tmp = document.createElement("div");
+    tmp.innerHTML = renderQuestion(q, idx);
+    const newEl = tmp.firstElementChild;
+    qEl.replaceWith(newEl);
+    // Re-attach events for this card
+    QUESTIONS.forEach(q2 => {
+      const fi = $(`fi-${q2.id}`);
+      if (fi) fi.addEventListener("change", e => handleFiles(q2.id, e.target.files));
+    });
+    document.querySelectorAll(`.remove-file-btn[data-q="${qId}"]`).forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        const fn = e.currentTarget.dataset.fn;
+        state.checklist[qId].files = state.checklist[qId].files.filter(f => f.name !== fn);
+        render();
+      });
+    });
+  }
+}
+
+// ─── SUBMIT ───────────────────────────────────────────────────────────────────
+async function handleSubmit() {
+  const btn = $("btn-submit");
+  const lbl = $("submit-label");
+  const errDiv = $("submit-error");
+
+  btn.disabled = true;
+  lbl.textContent = "Submitting…";
+  errDiv.style.display = "none";
+
+  // Build payload — exclude raw file data, just metadata
+  const checklistData = {};
+  QUESTIONS.forEach(q => {
+    const a = state.checklist[q.id];
+    checklistData[q.id] = {
+      status: a.status,
+      date: a.date,
+      remarks: a.remarks,
+      fileCount: a.files.length,
+      fileNames: a.files.map(f => f.name),
+    };
+  });
+
+  const payload = {
+    submittedAt: new Date().toISOString(),
+    vessel: state.vessel,
+    checklist: checklistData,
+    totalFiles: QUESTIONS.reduce((s,q) => s + state.checklist[q.id].files.length, 0),
+    nonCompliances: nonCompliances().map(q => ({
+      id: q.id,
+      category: CATEGORIES.find(c => c.id === q.cat)?.label,
+      question: q.text,
+      status: state.checklist[q.id].status,
+      date: state.checklist[q.id].date,
+      remarks: state.checklist[q.id].remarks,
+    })),
+  };
+
+  // If no script URL configured, store locally and show success
+  if (!CONFIG.SCRIPT_URL || CONFIG.SCRIPT_URL.includes("PASTE_YOUR")) {
+    // Demo mode — store in window for office preview
+    if (!window._submissions) window._submissions = [];
+    payload.id = Date.now();
+    payload.overallStatus = "pending";
+    payload.officeNotes = "";
+    window._submissions.push(payload);
+    state.step = 3; render();
+    return;
+  }
+
+  try {
+    const res = await fetch(CONFIG.SCRIPT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "submit", data: payload }),
+    });
+    const json = await res.json();
+    if (json.success) {
+      state.step = 3; render();
+    } else {
+      throw new Error(json.error || "Submission failed");
+    }
+  } catch (err) {
+    errDiv.textContent = "Submission failed: " + err.message + ". Please try again or contact the office.";
+    errDiv.style.display = "block";
+    btn.disabled = false;
+    lbl.textContent = "Submit Evidence ↑";
+  }
+}
+
+function resetForm() {
+  state = {
+    step: 0,
+    vessel: { vesselName:"", imoNumber:"", vesselType:"", flagState:"", docHolder:"", techGroup:"",
+              masterName:"", chiefEngineer:"", submittedBy:"", nextPort:"", eta:"",
+              pscAuthority:"", lastInspDate:"", lastInspResult:"", openDefs:"0", riskAreas:"" },
+    checklist: {},
+    openCats: { lsa:true, fire:false, pp:false, emg:false, mlc:false },
+  };
+  QUESTIONS.forEach(q => { state.checklist[q.id] = { status:"", date:"", remarks:"", files:[] }; });
+  render();
+}
+
+// Boot
+render();
+</script>
+</body>
+</html>
